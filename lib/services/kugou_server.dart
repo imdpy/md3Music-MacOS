@@ -219,8 +219,25 @@ class KugouApiServer {
     return 'libkugou_server.so'; // Android
   }
 
+  /// macOS 下 dylib 随 app bundle 分发（Runner.app/Contents/MacOS/），
+  /// DynamicLibrary.open 只传裸库名时 dyld 不会搜索该目录，需要先尝试
+  /// 可执行文件同目录的绝对路径，再回退到系统搜索路径。
+  static String _resolveLibraryPath() {
+    final name = _libraryName();
+    if (Platform.isMacOS) {
+      try {
+        final exeDir = File(Platform.resolvedExecutable).parent.path;
+        final bundled = '$exeDir${Platform.pathSeparator}$name';
+        if (File(bundled).existsSync()) return bundled;
+      } catch (_) {
+        // resolvedExecutable 在测试环境可能不可用，回退裸库名。
+      }
+    }
+    return name;
+  }
+
   static DynamicLibrary _loadLib() {
-    _lib ??= DynamicLibrary.open(_libraryName());
+    _lib ??= DynamicLibrary.open(_resolveLibraryPath());
     return _lib!;
   }
 

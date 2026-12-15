@@ -49,6 +49,8 @@ class WakelockService {
     final on = _settingEnabled && (_songPlaying || _videoPlaying);
     if (on == _lastApplied) return;
     _lastApplied = on;
-    _channel.invokeMethod('setKeepScreenOn', {'on': on});
+    // wakelock 通道仅 Android 原生端实现；桌面端无注册，吞掉异常避免
+    // MissingPluginException 污染 zone（未 await 的 Future 异常）。
+    _channel.invokeMethod('setKeepScreenOn', {'on': on}).catchError((_) {});
   }
 }

@@ -523,6 +523,9 @@ class _AppViewState extends State<_AppView> {
   /// 根据 ShortcutConfigProvider 当前配置，整体替换 Android 桌面快捷方式列表。
   /// type 统一为 `action_open_<tabId>`，由 main.dart handleShortcut 路由到对应页。
   void _applyDesktopShortcuts() {
+    // quick_actions 只有 Android/iOS 平台实现，桌面端（macOS/Windows/Linux）
+    // 无原生注册，调用必然 MissingPluginException。桌面快捷入口仅在 Android 成立。
+    if (!supportsDesktopShortcut) return;
     final config = context.read<ShortcutConfigProvider>();
     const quickActions = QuickActions();
     quickActions.setShortcutItems([
@@ -991,11 +994,12 @@ class _AppViewState extends State<_AppView> {
                         type: MaterialType.transparency,
                         child: Stack(
                           children: [
-                            // Windows 端全局提示（showToast 的 SnackBar 形态）：与其它
+                            // 桌面端全局提示（showToast 的 SnackBar 形态）：与其它
                             // 顶层浮层同处 App 级坐标空间（宿主内部自行下移 32dp 躲开
                             // 标题栏），与路由无关——页面切换 / pop 后提示照常显示。
-                            // 仅 Windows 挂载，Android / TV / Web 的通知路径不经过这里。
-                            if (Platform.isWindows) const DesktopSnackHost(),
+                            // 仅桌面端（Windows / macOS / Linux）挂载，fluttertoast
+                            // 在这三端无实现；Android / TV / Web 的通知路径不经过这里。
+                            if (isDesktopPlatform) const DesktopSnackHost(),
                             DlnaCastingOverlay(),
                             // 底栏形态交叉过渡浮层（一级常驻条 ↔ 二级悬浮胶囊）：挂在
                             // Navigator 之上、`PlayerDragOverlay` **之前** —— 形变层 /
@@ -3920,7 +3924,12 @@ class _MainLayoutState extends State<_MainLayout>
     } catch (error, stack) {
       DiagnosticLogger.instance.e('退出 App：停止本地服务失败 $error\n$stack');
     }
-    if (Platform.isWindows) {
+    if (Platform.isMacOS) {
+      // macOS：task 通道只在 Android/TV 的 MainActivity 注册，invoke 必然
+      // MissingPluginException；桌面引擎的 SystemNavigator.pop 不会真正结束
+      // 进程。播放落盘（stopForAppExit）与本地服务停止都已完成，直接退出安全。
+      exit(0);
+    } else if (Platform.isWindows) {
       // Windows：task 通道只在 Android/TV 的 MainActivity 注册，invoke 必然
       // MissingPluginException；而兜底的 SystemNavigator.pop 在 Windows 引擎里
       // 只是重投一条 WM_CLOSE，托盘可用时原生仅隐藏窗口、进程常驻（之前定时

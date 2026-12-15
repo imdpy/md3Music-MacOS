@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../core/platform_capabilities.dart';
+
 /// 字体来源枚举。
 ///
 /// - [FontSource.system]：使用手机系统字体（默认，符合"优先展示用户手机字体"需求）
@@ -84,7 +86,9 @@ class CustomFontLoader {
   /// 用户取消返回 null。
   static Future<String?> pickFontFile() async {
     try {
-      if (Platform.isWindows) {
+      // 桌面端统一走跨平台 file_selector（macOS 由 NSOpenPanel 实现），
+      // 不能再落进 Android 的 font_picker MethodChannel。
+      if (isDesktopPlatform) {
         final selected = await openFile(acceptedTypeGroups: const [
           XTypeGroup(label: '字体', extensions: ['ttf', 'otf']),
         ]);

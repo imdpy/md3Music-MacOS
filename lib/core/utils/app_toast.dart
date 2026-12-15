@@ -9,9 +9,9 @@ import 'package:fluttertoast/fluttertoast.dart';
 /// （LENGTH_LONG ≈ 3.5s）。
 ///
 /// **平台分流**：Android / iOS / Web 走 `fluttertoast` 原生 Toast（底部居中）；
-/// Windows 无 fluttertoast 实现，改为 Flutter SnackBar——由
-/// [DesktopSnackHost]（`core/widgets/desktop_snack_host.dart`）订阅
-/// [desktopSnackMessages] 在页面顶部呈现，配色取主题 snackBarTheme。
+/// 桌面端（Windows / macOS / Linux）无 fluttertoast 实现，改为 Flutter
+/// SnackBar——由 [DesktopSnackHost]（`core/widgets/desktop_snack_host.dart`）
+/// 订阅 [desktopSnackMessages] 在页面顶部呈现，配色取主题 snackBarTheme。
 void showToast(String msg, {bool long = false}) {
   if (_useDesktopSnack) {
     // 广播流写入是同步的；保持 showToast 的 void 签名与既有调用点一致。
@@ -54,5 +54,7 @@ Stream<DesktopSnackMessage> get desktopSnackMessages =>
 /// 真机 Windows 桌面才是 windows，与"按运行平台分流"的语义一致。
 bool get _useDesktopSnack {
   if (kIsWeb) return false;
-  return defaultTargetPlatform == TargetPlatform.windows;
+  return defaultTargetPlatform == TargetPlatform.windows ||
+      defaultTargetPlatform == TargetPlatform.macOS ||
+      defaultTargetPlatform == TargetPlatform.linux;
 }

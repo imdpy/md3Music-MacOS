@@ -13,16 +13,17 @@ bool _dbFactoryReady = false;
 /// 确保 sqflite 数据库工厂在当前平台可用。
 ///
 /// - Web：不支持 sqflite 本地库，直接返回（调用方不应在 Web 使用听歌统计）。
-/// - Windows/Linux 桌面：sqflite 无原生插件，改用 FFI 实现
+/// - Windows/macOS/Linux 桌面：sqflite 无原生插件，改用 FFI 实现
 ///   （`sqfliteFfiInit()` 注册 sqlite3 动态库查找逻辑，并把全局
-///   [databaseFactory] 换成 `databaseFactoryFfi`）。
+///   [databaseFactory] 换成 `databaseFactoryFfi`）。macOS 使用系统自带的
+///   `/usr/lib/libsqlite3.dylib`，无需额外分发。
 /// - Android/iOS 移动端：sqflite 自带平台实现，不做任何改动。
 ///
 /// 幂等：工厂切换只执行一次，重复调用直接返回。
 Future<void> ensureDbFactory() async {
   if (kIsWeb) return;
   if (_dbFactoryReady) return;
-  if (Platform.isWindows || Platform.isLinux) {
+  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
     _dbFactoryReady = true;
