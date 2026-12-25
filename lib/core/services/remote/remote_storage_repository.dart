@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../utils/secure_storage.dart';
 import 'remote_storage_config.dart';
 
 /// 远程存储配置仓库：元数据存 prefs，密码存 secure storage。
@@ -15,7 +17,7 @@ class RemoteStorageRepository {
   /// 播放器同步取鉴权头用；App 重启后由 [getConfigs] 首次加载重建。
   static final Map<String, RemoteStorageConfig> _cache = {};
 
-  static const FlutterSecureStorage _storage = FlutterSecureStorage();
+  static final FlutterSecureStorage _storage = createSecureStorage();
 
   /// 同步读取缓存中的配置（播放器取 Basic 头，不触发 IO）。
   /// 缓存未命中返回 null，调用方按"无鉴权"处理。

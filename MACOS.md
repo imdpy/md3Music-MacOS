@@ -44,6 +44,7 @@ MD3Music = **Flutter(Dart) UI** + **嵌入式 Rust 本地 API 服务器**。
 | `lib/data/repositories/local_music_repository.dart` | MediaStore 扫描改为仅 Android（`isAndroidPlatform`），macOS 全走文件系统扫描 |
 | `lib/core/services/wakelock_service.dart` | wakelock 通道调用加 `catchError`，避免 macOS 上未捕获异常 |
 | `lib/main.dart` | 歌词偏好 `load()` 加 `.catchError`，防止插件未注册时阻断首帧 |
+| `lib/core/utils/secure_storage.dart`（新增） | 统一安全存储工厂：macOS 关闭 `usesDataProtectionKeychain`，解决 ad-hoc 签名下登录凭证保存失败（`-34018 errSecMissingEntitlement`） |
 
 ### 4. 一键构建脚本
 - `scripts/tasks/macos.sh`（新增）—— 串起 Rust dylib 构建 → `flutter pub get` → `pod install` → `flutter build macos` → 校验 dylib 打进 bundle，支持 `--skip-rust` / `--debug` / `--archive` / `--open`。
@@ -151,3 +152,4 @@ open build/macos/Build/Products/Release/md3music.app
 2. **内嵌 dylib 未签名**：Xcode 对 app bundle 签名时会校验内嵌 dylib，手动复制的 `.dylib` 无签名导致 `CodeSign failed: code object is not signed at all`。修复：`build_macos.sh` 在复制后执行 `codesign --force --sign - --timestamp=none`。
 3. **两个 loader 的相对 import 笔误**：`custom_font_loader.dart` / `background_image_loader.dart` 曾误写 `../core/platform_capabilities.dart`，已修正为 `../platform_capabilities.dart`。
 4. **系统 Ruby 2.6 装不了 CocoaPods**：macOS 自带 Ruby 2.6 过旧且头文件路径不匹配；本环境采用 Homebrew 官方自包含 `portable-ruby` 3.4.8（自带 OpenSSL 3.5）在用户目录安装 CocoaPods 1.17.0，未改动系统环境。常规 Mac 直接 `brew install cocoapods` 即可。
+5. **登录时报「登录凭证保存失败，请重试」**：`flutter_secure_storage` 在 macOS 默认 `usesDataProtectionKeychain = true`，走 Data Protection Keychain，需要 Team ID 与 Keychain Access Group；本仓库 ad-hoc 签名（`codesign -s -`）无 Team ID，导致 `SecItemAdd` 返回 `-34018 (errSecMissingEntitlement)`。修复：新增 `lib/core/utils/secure_storage.dart` 统一工厂，macOS 传 `MacOsOptions(usesDataProtectionKeychain: false)` 改写传统 login keychain（实测 `SecItemAdd` 返回 `0`），其余平台保持默认；`kugou_api_client.dart` / `settings_repository.dart` / `remote_storage_repository.dart` 全部改用该工厂。

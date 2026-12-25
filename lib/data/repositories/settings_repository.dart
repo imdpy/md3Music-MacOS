@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/utils/secure_storage.dart';
 import '../../core/services/accompany/accompany_source.dart';
 import '../../core/services/app_icon_service.dart';
 import '../../core/services/artwork_quality_gate.dart';
@@ -2732,7 +2733,7 @@ class SettingsRepository {
   static const String _keyMcpRequireConfirm = 'settings_mcp_require_confirm';
   static const String _keyMcpNotifyOnCall = 'settings_mcp_notify_on_call';
   static const String _keyMcpTokenSecure = 'settings_mcp_token_secure';
-  static const FlutterSecureStorage _mcpSecureStorage = FlutterSecureStorage();
+  static final FlutterSecureStorage _mcpSecureStorage = createSecureStorage();
 
   /// 是否启用内置 MCP 服务端，默认 false（不监听任何端口）。
   Future<bool> getMcpEnabled() async {
