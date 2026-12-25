@@ -1,16 +1,33 @@
 # MD3Music
 
+> ## 🍎 macOS 版本（本仓库）
+>
+> 本仓库是 [zzyoxml/md3Music](https://github.com/zzyoxml/md3Music) 的 **macOS 移植版 Fork**，已完整适配 macOS 并编译验证通过。
+>
+> | 项目 | 说明 |
+> | --- | --- |
+> | 支持架构 | **Apple Silicon (arm64) + Intel (x86_64) 通用二进制** |
+> | 系统要求 | macOS 13+（推荐 macOS 14+），已实测 macOS 27 |
+> | 编译环境 | Flutter 3.50.3 / Dart 3.14.3 / Rust 1.101 / CocoaPods 1.17 |
+> | 运行状态 | ✅ `flutter build macos --release` 成功，App 正常启动，内嵌 Rust API 服务器在 `127.0.0.1` 监听 |
+> | 直接下载 | 👉 **[Releases 下载 macOS 版](https://github.com/imdpy/md3Music-MacOS/releases)**（`md3music-macos-universal.zip`） |
+> | 移植详情 | 改动清单 / 编译踩坑 / 功能降级说明见 **[MACOS.md](MACOS.md)** |
+>
+> 首次打开若被 Gatekeeper 拦截，执行 `xattr -cr md3music.app` 即可。
+>
+> ---
+
 <div align="center">
 <img src="assets/images/app_icon.webp" width="128" alt="MD3Music 应用图标" />
 
 <p><strong>A modern Material 3 music player built with Flutter &amp; Rust.</strong><br />
-支持 Android、Windows 与 Android TV 的 Material 3 / Apple Music 风格音乐播放器。</p>
+支持 Android、Windows、Android TV 与 **macOS** 的 Material 3 / Apple Music 风格音乐播放器。</p>
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.47.0+-02569B?logo=flutter)](https://flutter.dev) [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Windows%20%7C%20TV-green)](https://github.com/zzyoxml/md3Music/releases) [![License](https://img.shields.io/badge/License-AGPL--3.0-blue)](LICENSE)
+[![Flutter](https://img.shields.io/badge/Flutter-3.47.0+-02569B?logo=flutter)](https://flutter.dev) [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Windows%20%7C%20TV%20%7C%20macOS-green)](https://github.com/zzyoxml/md3Music/releases) [![License](https://img.shields.io/badge/License-AGPL--3.0-blue)](LICENSE)
 
 <p>
   <a href="https://md3music.ccwu.cc">官网</a> ·
-  <a href="https://github.com/zzyoxml/md3Music/releases">下载最新版</a> ·
+  <a href="https://github.com/imdpy/md3Music-MacOS/releases">下载 macOS 版</a> ·
   <a href="#-功能特性">功能特性</a> ·
   <a href="#-快速开始">构建指南</a> ·
   <a href="MCP_GUIDE.md">AI 代理接入</a> ·
