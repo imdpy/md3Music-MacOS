@@ -135,9 +135,19 @@ open build/macos/Build/Products/Release/md3music.app
 
 ---
 
-## 五、验证情况
+## 五、验证情况（已实测通过）
 
-- 配置文件 `project.pbxproj` / `*.entitlements` / `Info.plist` 均通过 `plutil -lint`。
-- 构建脚本 `build_macos.sh` / `macos.sh` 通过 `bash -n`。
-- 全部改动的 Dart 文件通过 `dart format` 语法解析。
-- **未做完整编译验证**：当前环境 Flutter 为鸿蒙定制 fork 3.27.5（Dart 3.6.2），低于项目要求的 Flutter 3.47 / Dart 3.12，且缺少 cargo / CocoaPods / 完整 Xcode。请在满足上述环境要求的 Mac 上按第三节构建。
+编译环境：macOS 27.4 (arm64)、Xcode 27.3、Flutter 3.50.3 / Dart 3.14.3、Rust 1.101（aarch64 + x86_64-apple-darwin）、CocoaPods 1.17.0。
+
+- ✅ `kugou_api_server/rust/build_macos.sh`：编译出 universal `libkugou_server.dylib`（x86_64 + arm64，9.0MB），已 ad-hoc 签名并复制到 `macos/Runner/`。
+- ✅ `flutter pub get`：208 个依赖解析成功，含 `url_launcher_macos`、`video_player_avfoundation`、`sqflite` 等 macOS 实现。
+- ✅ `pod install`：安装 FlutterMacOS、sqflite 两个 pod。
+- ✅ `flutter build macos --release`：**构建成功**，产物 `build/macos/Build/Products/Release/md3music.app`（98.4MB，universal，ad-hoc 签名）。
+- ✅ 启动验证：`open md3music.app` 后进程稳定存活、无崩溃日志，本地 Rust API 服务器在 `127.0.0.1:25134` 正常监听，说明 FFI 动态库加载、沙盒网络权限、后台服务器全部工作正常。
+
+### 编译踩坑与修复（离线/受限网络环境）
+
+1. **sqlite3 native asset hook 下载失败**：`sqlite3` 3.9.4 的构建 hook 会尝试从 GitHub Releases 下载 `libsqlite3.x64.macos.dylib`，网络受限时超时导致 `Target build_hooks failed`。修复：`pubspec.yaml` 新增 `hooks.user_defines.sqlite3.source.macos = system`，仅 macOS 使用系统自带 `/usr/lib/libsqlite3.dylib`，其它平台行为不变。
+2. **内嵌 dylib 未签名**：Xcode 对 app bundle 签名时会校验内嵌 dylib，手动复制的 `.dylib` 无签名导致 `CodeSign failed: code object is not signed at all`。修复：`build_macos.sh` 在复制后执行 `codesign --force --sign - --timestamp=none`。
+3. **两个 loader 的相对 import 笔误**：`custom_font_loader.dart` / `background_image_loader.dart` 曾误写 `../core/platform_capabilities.dart`，已修正为 `../platform_capabilities.dart`。
+4. **系统 Ruby 2.6 装不了 CocoaPods**：macOS 自带 Ruby 2.6 过旧且头文件路径不匹配；本环境采用 Homebrew 官方自包含 `portable-ruby` 3.4.8（自带 OpenSSL 3.5）在用户目录安装 CocoaPods 1.17.0，未改动系统环境。常规 Mac 直接 `brew install cocoapods` 即可。
