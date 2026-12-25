@@ -107,6 +107,12 @@ lipo -info "$UNIVERSAL"
 if [ "$DO_COPY" = "1" ]; then
   mkdir -p "$OUT_DIR"
   cp "$UNIVERSAL" "$OUT_DIR/libkugou_server.dylib"
+  # Xcode 对 app bundle 签名时会校验内嵌 dylib 的签名；ad-hoc 签名即可满足本地构建，
+  # 否则打包会在 `CodeSign failed: code object is not signed at all` 处失败。
+  if command -v codesign >/dev/null 2>&1; then
+    codesign --force --sign - --timestamp=none "$OUT_DIR/libkugou_server.dylib"
+    echo "==> 已对 libkugou_server.dylib 做 ad-hoc 签名"
+  fi
   echo "完成：已复制 libkugou_server.dylib 到 $OUT_DIR"
   echo "下一步：运行 scripts/tasks/macos.sh 完成 Flutter 打包，或用 Xcode 打开 macos/Runner.xcworkspace"
 else

@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../core/platform_capabilities.dart';
+import '../platform_capabilities.dart';
 
 /// 字体来源枚举。
 ///

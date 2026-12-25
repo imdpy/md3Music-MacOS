@@ -119,6 +119,16 @@ dev_dependencies:
   analyzer: ^10.2.0
   video_player_platform_interface: ^6.9.0
 
+# macOS 构建在离线/受限网络下，sqlite3 的原生资产 hook 无法从 GitHub Releases
+# 下载预编译 libsqlite3.dylib。macOS 系统自带 /usr/lib/libsqlite3.dylib，
+# 因此仅对 macOS 使用系统 SQLite；其它平台保持 sqlite3 包默认行为不变。
+hooks:
+  user_defines:
+    sqlite3:
+      source:
+        macos: system
+        default: sqlite3
+
 flutter:
   uses-material-design: true
   assets:

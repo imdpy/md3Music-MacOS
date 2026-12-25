@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../core/platform_capabilities.dart';
+import '../platform_capabilities.dart';
 import '../utils/app_toast.dart';
 
 /// 背景图片选择服务：通过 Android 原生 SAF 文件选择器选择一张图片。
